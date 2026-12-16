@@ -23,7 +23,7 @@
 <p class="takeaway"><strong>主要发现</strong>　随机森林在 799 条留出记录上的 ROC-AUC 为 <strong>0.862</strong>。在 0.50 阈值下，它只识别出 111 次院内死亡中的 7 次。</p>
 <dl class="numbers"><div><dt>原始 ICU 停留</dt><dd>4,000</dd></div><div><dt>纳入成人停留</dt><dd>3,994</dd></div><div><dt>留出测试记录</dt><dd>799</dd></div></dl>
 </section>
-<nav class="contents" aria-label="项目目录"><a href="#data">数据读取</a><a href="#preprocessing">数据预处理</a><a href="#statistics">统计分析</a><a href="#training">预测模型建立</a><a href="#evaluation">预测模型评估与可视化</a><a href="#conclusion">结论</a></nav>
+<nav class="contents" aria-label="项目目录"><a href="#data">数据读取</a><a href="#preprocessing">数据预处理</a><a href="#statistics">统计分析</a><a href="#training">预测模型建立</a><a href="#evaluation">预测模型评估与可视化</a><a href="#conclusion">结论</a><a href="#reproduce">复现与下载</a></nav>
 <section id="data" class="section">
 <h2>数据读取</h2>
 <p>Set A 中的 4,000 个停留文件与结局表通过 <code>RecordID</code> 一一对应。读入后共有 1,753,980 行观测。标签 <code>In-hospital_death</code> 的 1 表示院内死亡，0 表示存活至出院。</p>
@@ -42,15 +42,15 @@
 <tr><th scope="row">合并结局</th><td>按 RecordID 加入院内死亡标签</td></tr></tbody></table>
 </div></div>
 <p>主分析按入科年龄 ≥18 岁纳入 3,994 次停留。原始停留中，心率完全缺测率为 1.58%，呼吸频率为 72.48%。未测指标在汇总表中保留为空。</p>
-<figure class="figure"><img src="missingness.png" alt="在 4,000 次原始停留中，心率缺测约 1.6%，呼吸频率缺测约 72.5%" loading="lazy"><figcaption>完全缺测率的分母为全部 4,000 次原始停留。</figcaption></figure>
+<figure class="figure"><a class="chart-link" href="missingness.png" aria-label="放大缺测率图"><img src="missingness.png" alt="在 4,000 次原始停留中，心率缺测约 1.6%，呼吸频率缺测约 72.5%" loading="lazy"></a><figcaption>完全缺测率的分母为全部 4,000 次原始停留。HR 为心率，RespRate 为呼吸频率。点击图表查看原图。</figcaption></figure>
 </section>
 <section id="statistics" class="section">
 <h2>统计分析</h2>
 <p>成人队列中有 554 次院内死亡，死亡率为 <b>13.87%</b>（Wilson 95% 置信区间 12.83%–14.98%）。连续指标按结局进行 Mann–Whitney U 检验，ICU 类型做 Pearson 卡方检验，共八项比较使用 Holm 校正。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="结局分组统计表"><table><caption>结局分组示例 · 中位数与有效样本量</caption><thead><tr><th scope="col">指标</th><th scope="col">存活至出院</th><th scope="col">院内死亡</th></tr></thead><tbody><tr><th scope="row">入科年龄（岁）</th><td>66（n = 3,440）</td><td>74（n = 554）</td></tr><tr><th scope="row">心率（次/分钟）</th><td>85.5（n = 3,382）</td><td>88.0（n = 549）</td></tr><tr><th scope="row">呼吸频率（次/分钟）</th><td>19.0（n = 1,013）</td><td>21.0（n = 87）</td></tr><tr><th scope="row">肌酐（mg/dL）</th><td>0.90（n = 3,381）</td><td>1.20（n = 550）</td></tr></tbody></table></div>
 <div class="fig-grid">
-<figure class="figure"><img src="vital_comparison_chart.png" alt="心率和呼吸频率按生存与死亡分组的箱线图" loading="lazy"><figcaption>死亡组仅有 87 次停留测到呼吸频率，解读时要考虑两组测量覆盖率不同。</figcaption></figure>
-<figure class="figure"><img src="icu_mortality_chart.png" alt="四类 ICU 的死亡率及九成五置信区间，内科 ICU 样本中最高" loading="lazy"><figcaption>内科 ICU 为 18.58%，心脏外科恢复组为 4.92%。两组的病例构成可能不同。</figcaption></figure>
+<figure class="figure"><a class="chart-link" href="vital_comparison_chart.png" aria-label="放大生命体征箱线图"><img src="vital_comparison_chart.png" alt="心率和呼吸频率按生存与死亡分组的箱线图" loading="lazy"></a><figcaption>呼吸频率的有效测量覆盖率在生存组为 1,013/3,440（29.4%），在死亡组为 87/554（15.7%）。箱线图展示各组有有效读数的停留。</figcaption></figure>
+<figure class="figure"><a class="chart-link" href="icu_mortality_chart.png" aria-label="放大各类 ICU 死亡率图"><img src="icu_mortality_chart.png" alt="四类 ICU 的死亡率及九成五置信区间，内科 ICU 样本中最高" loading="lazy"></a><figcaption>内科 ICU 为 18.58%，心脏外科恢复组为 4.92%。两组的病例构成可能不同。</figcaption></figure>
 </div>
 </section>
 <section id="training" class="section">
@@ -60,8 +60,9 @@
 </section>
 <section id="evaluation" class="section">
 <h2>预测模型评估与可视化</h2>
-<p>799 条记录中有 111 次院内死亡。随机森林的 AP 为 0.556、ROC-AUC 为 0.862。两项指标与逻辑回归的配对差值区间均跨过零。</p>
+<p>799 条记录中有 111 次院内死亡。随机森林的 AP 为 0.556、ROC-AUC 为 0.862。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="模型性能对比表"><table><caption>同一留出集上的模型对比</caption><thead><tr><th scope="col">模型</th><th scope="col">AP</th><th scope="col">ROC-AUC</th><th scope="col">准确率</th><th scope="col">死亡召回率</th></tr></thead><tbody><tr><th scope="row">多数类基线</th><td>0.139</td><td>0.500</td><td>86.11%</td><td>0.00%</td></tr><tr><th scope="row">逻辑回归</th><td>0.518</td><td>0.850</td><td>87.36%</td><td>19.82%</td></tr><tr><th scope="row">随机森林</th><td>0.556</td><td>0.862</td><td>86.98%</td><td>6.31%</td></tr></tbody></table></div>
+<p>随机森林与逻辑回归的配对比较中，AP 差值为 <strong>0.038</strong>（95% 置信区间 −0.013 至 0.090），ROC-AUC 差值为 <strong>0.013</strong>（95% 置信区间 −0.009 至 0.035）。两个区间均包含零，排序表现的差异仍有不确定性。</p>
 <details class="complete-metrics">
 <summary>查看完整分类指标</summary>
 <div class="table-scroll" tabindex="0" role="region" aria-label="完整分类指标">
@@ -72,7 +73,13 @@
 <tr><th scope="row">随机森林</th><td>86.98%</td><td>100.00%</td><td>6.31%</td><td>100.00%</td><td>0.119</td></tr></tbody></table>
 </div><p>多数类基线把所有记录判为存活，精确率的分母为零。随机森林的 100% 精确率来自 7 次死亡预测。</p>
 </details>
-<figure class="figure"><img src="roc_pr_curves.png" alt="随机森林和逻辑回归的 ROC 与精确率–召回率曲线" loading="lazy"><figcaption>右图的虚线表示留出样本的死亡比例 13.89%。表中分类指标均按 0.50 阈值计算。</figcaption></figure>
+<figure class="figure"><a class="chart-link" href="roc_pr_curves.png" aria-label="放大 ROC 与精确率–召回率曲线"><img src="roc_pr_curves.png" alt="随机森林和逻辑回归的 ROC 与精确率–召回率曲线" loading="lazy"></a><figcaption>右图虚线表示留出样本的死亡比例 13.89%。表中分类指标均按 0.50 阈值计算。点击曲线图查看原图。</figcaption></figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="两种模型的误判对照">
+<table><caption>同一阈值下的识别与误判（0.50）</caption>
+<thead><tr><th scope="col">模型</th><th scope="col">识别死亡</th><th scope="col">漏判死亡</th><th scope="col">误报死亡</th></tr></thead>
+<tbody><tr><th scope="row">随机森林</th><td>7 / 111</td><td>104</td><td>0</td></tr>
+<tr><th scope="row">逻辑回归</th><td>22 / 111</td><td>89</td><td>12</td></tr></tbody></table>
+</div>
 <div class="matrix">
 <div class="matrix-control"><div><h3>同一阈值下，模型错在哪？</h3><p>死亡概率达到 0.50 时判为死亡。</p></div><div id="model-control" hidden><label for="model">选择模型</label><select id="model"><option value="random_forest">随机森林</option><option value="logistic_regression">逻辑回归</option><option value="majority_baseline">多数类基线</option></select></div></div>
 <table><caption id="matrix-caption">随机森林混淆矩阵</caption><thead><tr><th scope="col">真实结局</th><th scope="col">预测存活</th><th scope="col">预测死亡</th></tr></thead><tbody><tr><th scope="row">存活至出院</th><td id="tn">688</td><td id="fp">0</td></tr><tr><th scope="row">院内死亡</th><td id="fn">104</td><td id="tp">7</td></tr></tbody></table>
@@ -84,6 +91,11 @@
 <p>随机森林的 ROC-AUC 达到 0.862。在 0.50 阈值下，它识别出 7 次死亡，逻辑回归识别出 22 次。多数类基线即使一律预测存活，准确率仍为 86.11%。这些数字放在一起，才能看清模型的排序表现和实际漏判。</p>
 <p>本项目用同一数据集做内部留出验证。数据源排除了 ICU 停留不足 48 小时的记录，部分指标的缺测比例较高，结果的适用范围由这些样本条件限定。</p>
 <div class="actions"><a class="button" href="ICU_2012_Final_Report.pdf">查看完整报告 PDF</a><a href="https://physionet.org/content/challenge-2012/1.0.0/">PhysioNet 数据说明</a><a href="https://pubmed.ncbi.nlm.nih.gov/24678516/">挑战赛论文</a></div>
+</section>
+<section id="reproduce" class="section">
+<h2>复现与下载</h2>
+<p>汇总表可直接核对留出集指标。复现包包含读取、清理、统计、训练和评估脚本，运行说明列明 PhysioNet Set A 官方数据下载地址。</p>
+<div class="actions"><a href="holdout_metrics.csv" download>下载留出评估汇总表（CSV）</a><a href="ICU_2012_Reproducibility.zip" download>下载分析脚本与运行说明（ZIP）</a><a href="https://github.com/mickey2110122719-cmd/xu-bojun-icu">查看网站仓库</a></div>
 </section>
 </main>
 <footer class="shell footer"><a href="./">许博钧的个人主页</a><span>Python 数据分析</span></footer>

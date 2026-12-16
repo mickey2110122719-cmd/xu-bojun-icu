@@ -91,3 +91,7 @@ select { font: inherit; padding: .3rem .55rem; color: inherit; border: 1px solid
   .home { padding-block: 2.7rem; }
   th,td { padding-inline: .48rem; }
 }
+
+.featured-summary { grid-template-columns: minmax(0, 1fr); max-width: 48rem; }
+.chart-link { display: block; }
+.chart-link:hover img { outline: 2px solid var(--green); outline-offset: 3px; }
